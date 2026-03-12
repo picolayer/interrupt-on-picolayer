@@ -1,29 +1,15 @@
 *** Settings ***
-Resource          ${RENODEKEYWORDS}
-Resource          common.robot
-Suite Setup       Setup
-Suite Teardown    Teardown
-Test Setup        Reset Emulation
-Test Teardown     common.Test Teardown
+Resource          ${PICOLAYER_KEYWORDS}
 
 *** Variables ***
 ${SHELL_PROMPT}    shell>
-
-*** Keywords ***
-Start Test
-    Execute Command             mach create
-    Execute Command             machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
-    Execute Command             machine LoadPlatformDescription @${PWD_PATH}/add-ccm.repl
-    Execute Command             sysbus LoadELF @${PWD_PATH}/build/renode-example.elf
-    Create Terminal Tester      sysbus.uart2
-    Start Emulation
 
 *** Test Cases ***
 Ping
     [Documentation]             Ping Pong
     [Tags]                      non_critical  factory  uart
 
-    Start Test
+    Start Emulation
 
     Wait For Prompt On Uart     ${SHELL_PROMPT}
     Write Line To Uart          ping
@@ -34,7 +20,7 @@ Help Menu
     [Documentation]             Prints help menu of the command prompt
     [Tags]                      critical  uart
 
-    Start Test
+    Start Emulation
 
     Wait For Prompt On Uart     ${SHELL_PROMPT}
     Write Line To Uart          help
@@ -46,7 +32,7 @@ Greet
     [Documentation]             Greets given name
     [Tags]                      non_critical  uart  input
 
-    Start Test
+    Start Emulation
 
     Wait For Prompt On Uart         ${SHELL_PROMPT}
     Write Line To Uart              greet Tyler
@@ -59,7 +45,7 @@ Trigger Fault
     [Documentation]             Should fail, but fine since non_critical
     [Tags]                      non_critical  uart  input
 
-    Start Test
+    Start Emulation
 
     Wait For Prompt On Uart         ${SHELL_PROMPT}
     Write Line To Uart              fault

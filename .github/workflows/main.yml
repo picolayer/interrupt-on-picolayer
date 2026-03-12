@@ -1,4 +1,4 @@
-name: Renode Automated Tests
+name: Picolayer Automated Tests
 
 on:
   push:
@@ -11,31 +11,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
       with:
         submodules: true
 
-    # Get the arm-non-eabi-gcc toolchain   
     - name: Install arm-none-eabi-gcc
       uses: fiam/arm-none-eabi-gcc@v1
       with:
-          # The arm-none-eabi-gcc release to use.
-          release: '9-2019-q4' 
+        release: '9-2019-q4'
 
     - name: Build Firmware
       run: make -j4
 
     - name: Upload ELF
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v4
       with:
         name: renode-example.elf
         path: build/renode-example.elf
 
-    - name: Renode Tests
-      run: ./docker-test.sh 
-
-    - name: Upload Output Dir
-      uses: actions/upload-artifact@v2
+    - name: Run Tests
+      uses: picolayer/picolayer@v1
       with:
-        name: Renode Test Results
-        path: test_results/
+        auth-token: ${{ secrets.PICOLAYER_TOKEN }}
+        firmware-path: build/renode-example.elf
+        test-script-path: tests/test-basic.robot
