@@ -41,9 +41,7 @@ Greet
     Start Test
 
     Write Line To Uart              greet Tyler
-
-    ${p}=  Wait For Line On Uart    Hello (\\w+)!     treatAsRegex=true
-    Should Be True                  'Tyler' == """${p.groups[0]}"""
+    Wait For Line On Uart           Hello Tyler!
 
 
 Trigger Fault
