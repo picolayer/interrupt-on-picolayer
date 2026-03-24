@@ -1,0 +1,29 @@
+# Picolayer hardware configuration for STM32F429I Discovery
+# Defines the emulated hardware — firmware and tests are supplied separately via CI.
+#
+# Uses full hardware mode (rather than board catalog) because:
+# - The board catalog has stm32f4_discovery (F407), not F429
+# - The firmware requires CCM memory at 0x10000000
+hardware:
+  cpu: cortex-m4f
+  memory:
+    flash:
+      base: "0x08000000"
+      size: "1MB"
+    sram:
+      base: "0x20000000"
+      size: "256KB"
+    ccm:
+      base: "0x10000000"
+      size: "64KB"
+  peripherals:
+    usart2:
+      type: uart
+      base: "0x40004400"
+    gpioA:
+      type: gpio
+      base: "0x40020000"
+    gpioD:
+      type: gpio
+      base: "0x40020C00"
+timeout: 300

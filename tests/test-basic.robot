@@ -1,22 +1,16 @@
 *** Settings ***
-Resource          ${RENODEKEYWORDS}
-Resource          common.robot
-Suite Setup       Setup
-Suite Teardown    Teardown
+Resource          ${PICOLAYER_KEYWORDS}
 Test Setup        Reset Emulation
-Test Teardown     common.Test Teardown
+Test Teardown     Reset Emulation
 
 *** Variables ***
 ${SHELL_PROMPT}    shell>
 
 *** Keywords ***
 Start Test
-    Execute Command             mach create
-    Execute Command             machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
-    Execute Command             machine LoadPlatformDescription @${PWD_PATH}/add-ccm.repl
-    Execute Command             sysbus LoadELF @${PWD_PATH}/build/renode-example.elf
-    Create Terminal Tester      sysbus.uart2
     Start Emulation
+    Create Terminal Tester      sysbus.usart2
+    Wait For Prompt On Uart     ${SHELL_PROMPT}
 
 *** Test Cases ***
 Ping
@@ -25,7 +19,6 @@ Ping
 
     Start Test
 
-    Wait For Prompt On Uart     ${SHELL_PROMPT}
     Write Line To Uart          ping
     Wait For Line On Uart       PONG
 
@@ -36,7 +29,6 @@ Help Menu
 
     Start Test
 
-    Wait For Prompt On Uart     ${SHELL_PROMPT}
     Write Line To Uart          help
     Wait For Line On Uart       help: Lists all commands
     Wait For Line On Uart       ping: Prints PONG
@@ -48,7 +40,6 @@ Greet
 
     Start Test
 
-    Wait For Prompt On Uart         ${SHELL_PROMPT}
     Write Line To Uart              greet Tyler
 
     ${p}=  Wait For Line On Uart    Hello (\\w+)!     treatAsRegex=true
@@ -61,8 +52,7 @@ Trigger Fault
 
     Start Test
 
-    Wait For Prompt On Uart         ${SHELL_PROMPT}
     Write Line To Uart              fault
 
-    # By now we've crashed
+    # By now we've crashed — this is expected to fail
     Wait For Line On Uart           Nope     timeout=2
